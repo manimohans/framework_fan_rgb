@@ -1,103 +1,56 @@
-# Framework Fan RGB Utility
+# Cortinarius
 
-Small control utility for the Framework Desktop fan RGB lighting. It bundles a
-command-line interface for scripting and a desktop UI for interactive control,
-both layered on top of the upstream `framework_lib` crate.
+A lightweight Rust tool for controlling RGB lighting on Framework Desktop fans. This is a fork of [framework_fan_rgb](https://github.com/manimohans/framework_fan_rgb) with a simplified, streamlined codebase.
 
-![Screenshot of the fwdrgb GUI](assets/fwdrgb.png)
-
-> **Privilege note:** Framework’s EC driver checks SMBIOS data and uses raw I/O.
-> Expect to run both the CLI and GUI with administrative (root/Administrator)
-> privileges unless you have configured the necessary device permissions or
-> capabilities.
+Features both a desktop GUI and command-line interface, layered on top of the `framework_lib` crate.
 
 ## Features
 
-- **Shared core** logic for parsing colors and invoking `framework_lib` EC commands.
-- **CLI tool** to set a contiguous range of up to 64 keys with arbitrary colors.
-- **GUI (egui/eframe)** with eight color pickers, whimsical presets (Stack Overflow Rainbow,
-  Corporate Compliance Orange, Terminal Green Matrix, etc.), driver selection, auto‑apply, and a
-  lighting toggle.
-- **Driver selection** allowing you to force the EC transport (`portio`, `cros_ec`,
-  or Windows HID) when the automatic choice is not ideal.
+- **Desktop GUI (egui/eframe)** with 8 color pickers, presets, and real-time control
+- **Color parsing** supporting hex (`0xRRGGBB`, `#RRGGBB`) and decimal formats
+- **Driver selection** for EC transport (`portio`, `cros_ec`, or Windows HID)
+- **12 preset palettes** including Spectrum, Matrix, Ember, and more
+- **Auto-apply mode** for immediate updates on every change
+- **Lighting toggle** to turn the fan RGB on/off
 
-## Repository Layout
+## Prerequisites
 
-- `src/lib.rs`: shared helpers (color parsing/formatting and EC dispatch).
-- `src/main.rs`: CLI front-end (`--start`, `--driver`, positional colors).
-- `src/bin/gui.rs`: egui desktop app for the fan lighting.
-
-The repository vendors the upstream `framework_lib` crate in `framework_lib/`,
-so no sibling checkout is required.
+- Rust 1.74+ (Ubuntu 24.04 LTS ships 1.75)
+- libusb and hidapi development libraries
+- **Administrative privileges** (sudo/Administrator) required for EC access and SMBIOS checks
 
 ## Building
 
 ```bash
-cargo clean
 cargo build --release
 ```
 
-Both binaries (`fwd_rgb` and the `fwdrgb` target) link against `framework_lib`, so a
-recent Rust toolchain (1.74+) and the dependencies of the upstream project
-(libusb, hidapi, etc.) are required.
+Both the GUI and library depend on `framework_lib`, which is vendored in the repository.
 
-### CLI Usage
+## Usage
 
-```bash
-sudo cargo run --release -- \
-  --start 0 \
-  0xFF0000 0xFF7F00 0xFFFF00 0x00FF00 0x0000FF 0x4B0082 0x9400D3 0xFFFFFF
-```
-
-- Colors accept `0xRRGGBB`, `#RRGGBB`, or decimal literals.
-- Elevated privileges are usually required to access SMBIOS data and the EC.
-
-### GUI Usage / Install
+### Launch the GUI
 
 ```bash
-sudo cargo run --release --bin fwdrgb
+sudo cargo run --release
 ```
 
-- Adjust the eight color pickers, use presets, or randomize the palette.
-- Toggle the lighting on/off from the right-hand pane or the central toggle
-  button.
-- Enable "Auto-apply after changes" to push updates immediately whenever a
-  control changes.
-
-#### Install the GUI for later use
-
-Build once in release mode and place the binary on your `PATH`:
+Or after building:
 
 ```bash
-cargo build --release --bin fwdrgb
-sudo install -m 0755 target/release/fwdrgb /usr/local/bin/fwdrgb
+sudo ./target/release/cortinarius
 ```
 
-You can now launch it any time with:
+### Install the GUI
 
 ```bash
-sudo fwdrgb
+cargo build --release
+sudo install -m 0755 target/release/cortinarius /usr/local/bin/cortinarius
+
+# Launch anytime with:
+sudo cortinarius
 ```
-
-Adjust the install destination to match your environment (`/usr/local/bin`,
-`~/.local/bin`, etc.). Root privileges remain necessary on Framework systems for
-SMBIOS access and EC commands unless you grant the binary the required
-capabilities via policy or udev rules.
-
-## Running Outside of a Workspace
-
-The project already includes `framework_lib`, so you can clone this repository
-on its own. To track upstream changes, either periodically re-vendor
-`framework_lib` or replace the dependency with a git reference:
-
-```toml
-framework_lib = { git = "https://github.com/FrameworkComputer/framework-system", package = "framework_lib" }
-```
-
-Because the library performs SMBIOS checks, you still need administrative
-privileges (or equivalent capabilities) for EC access on the target system.
 
 ## License
 
-Follows the upstream `framework_lib` license (BSD-3-Clause). See `LICENSE.md` if
-you copy the library sources into a standalone repository.
+BSD-3-Clause (matches upstream `framework_lib`)
