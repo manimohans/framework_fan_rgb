@@ -29,7 +29,7 @@ pub fn parse_color(input: &str) -> Result<RgbS, String> {
     };
 
     let value = u32::from_str_radix(digits, radix)
-        .map_err(|err| format!("invalid color `{input}`: {err}"))?
+        .map_err(|err| format!("invalid color `{input}`: {err}"))?;
 
     rgb_from_value(input, value)
 }
